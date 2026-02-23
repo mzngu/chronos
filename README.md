@@ -75,7 +75,7 @@ Chronos vise à optimiser la gestion du temps et de la productivité en entrepri
 
 ```bash
 # Cloner le repository
-git clone git@github.com:EpitechMscProPromo2027/T-DEV-700-project-MPL_1.git
+git clone git@github.com:mzngu/chronos.git
 cd chronos
 ```
 
