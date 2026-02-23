@@ -1,0 +1,45 @@
+services:
+  # Backend service
+  backend:
+    image: ghcr.io/epitechmscpropromo2027/t-dev-700-project-mpl_1/backend:latest
+    container_name: ${BACKEND_CONTAINER_NAME}
+    env_file:
+      - ./.env
+    ports:
+      - "${PORT_BACKEND}:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+  # Database service
+  database:
+    image: postgres:18-alpine
+    container_name: ${DB_CONTAINER_NAME}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Paris
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./Database/dump_all.sql:/docker-entrypoint-initdb.d/01_dumpdb.sql
+      - ./Database/stored_functions:/docker-entrypoint-initdb.d/stored_functions
+      - ./Database/02_apply_stored_functions.sh:/docker-entrypoint-initdb.d/02_apply_stored_functions.sh
+      - db_data:/var/lib/postgresql/data
+    # Frontend service
+  frontend:
+    image: ghcr.io/epitechmscpropromo2027/t-dev-700-project-mpl_1/frontend:latest
+    container_name: ${FRONTEND_CONTAINER_NAME}
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    env_file:
+      - ./.env
+
+volumes:
+  db_data:
